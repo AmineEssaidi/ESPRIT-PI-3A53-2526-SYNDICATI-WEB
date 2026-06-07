@@ -1,0 +1,36 @@
+
+###> symfony/framework-bundle ###
+/.env.local
+/.env.local.php
+/.env.*.local
+/.env.dev
+/.env.prod
+/.env.prd
+/php.ini
+/config/secrets/prod/prod.decrypt.private.php
+/public/bundles/
+/public/*.log
+/var/
+/vendor/
+/node_modules/
+/tools/php/
+/tools/composer/
+###< symfony/framework-bundle ###
+
+###> phpunit/phpunit ###
+/phpunit.xml
+/.phpunit.cache/
+###< phpunit/phpunit ###
+
+###> symfony/asset-mapper ###
+/public/assets/
+/assets/vendor/
+###< symfony/asset-mapper ###
+# Runtime/generated uploads
+/public/commentaire_images/*
+/public/messaging_attachments/*
+/public/reclamation_images/*
+/public/reponse_images/*
+# IDE and local generated output
+/.idea/
+/composer_out.txt

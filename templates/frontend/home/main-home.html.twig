@@ -1,0 +1,368 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    {% if app.session.get('is_logged_in') and app.session.get('user') is iterable %}
+        <script>
+            window.serverSettings = {{ app.session.get('user').settings|default({})|json_encode|raw }};
+        </script>
+    {% endif %}
+    <script src="{{ asset('frontend/js/global-settings.js') }}"></script>
+    <script src="{{ asset('frontend/js/smart-translate.js') }}"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Syndicati - Residential Management</title>
+
+    <!-- Preload critical resources -->
+    <link rel="preload" href="{{ asset('frontend/css/main-home.css') }}" as="style">
+    <link rel="preload" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" as="style">
+    <link href="https://cdn.jsdelivr.net/npm/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    
+    <!-- DNS prefetch for external resources -->
+    <link rel="dns-prefetch" href="https://demos.themeselection.com">
+    
+    <!-- CSS Dependencies -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="{{ asset('frontend/css/main-home.css') }}" rel="stylesheet">
+    <link href="{{ asset('frontend/css/main-home-split.css') }}" rel="stylesheet">
+    <link href="{{ asset('css/page-loader.css') }}" rel="stylesheet">
+
+    <style>
+        /* Onboarding overlay inside main home */
+        .onboarding-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: auto;
+        }
+        .onboarding-overlay::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+        }
+        .onboarding-overlay-inner {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 620px;
+            padding: 2rem 1.5rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto;
+        }
+        .onboarding-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(60px);
+            opacity: 0.4;
+            animation: onboardingFloat 8s ease-in-out infinite;
+            pointer-events: none;
+        }
+        .onboarding-orb-1 { width: 280px; height: 280px; background: linear-gradient(135deg, #6c5ce7, #8b5cf6); top: -80px; left: -80px; animation-delay: 0s; }
+        .onboarding-orb-2 { width: 200px; height: 200px; background: linear-gradient(135deg, #06b6d4, #22d3ee); bottom: 10%; right: -40px; animation-delay: -3s; }
+        .onboarding-orb-3 { width: 160px; height: 160px; background: linear-gradient(135deg, #8b5cf6, #a78bfa); bottom: 30%; left: 5%; animation-delay: -5s; }
+        @keyframes onboardingFloat {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(20px, -15px) scale(1.05); }
+            66% { transform: translate(-10px, 10px) scale(0.98); }
+        }
+        .onboarding-logo-island { display: flex; justify-content: center; margin-bottom: 1.5rem; animation: onboardLogoIn 0.8s cubic-bezier(0.34,1.56,0.64,1) both; }
+        .onboarding-logo-island .onboarding-logo-wrapper { display: flex; align-items: center; justify-content: center; padding: 0.65rem 1.2rem; background: rgba(3,18,11,0.52); backdrop-filter: blur(16px); border-radius: 20px; border: 1px solid rgba(34,198,111,0.18); box-shadow: 0 8px 32px rgba(0,0,0,0.2), 0 0 28px rgba(19,122,69,0.14); }
+        [data-theme="light"] .onboarding-logo-island .onboarding-logo-wrapper { background: rgba(255,255,255,0.88); border-color: rgba(19,122,69,0.18); box-shadow: 0 8px 32px rgba(19,122,69,0.12); }
+        .onboarding-logo-island img { height: 78px; max-width: 220px; width: auto; object-fit: contain; transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1); }
+        .onboarding-logo-island:hover img { transform: scale(1.05); }
+        .onboarding-logo-full { display: block; }
+        .onboarding-logo-for-light { display: none; }
+        [data-theme="light"] .onboarding-logo-for-dark { display: none; }
+        [data-theme="light"] .onboarding-logo-for-light { display: block; }
+        @keyframes onboardLogoIn { from { opacity: 0; transform: translateY(-20px) scale(0.9); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        .onboarding-card { position: relative; z-index: 2; width: 100%; max-width: 580px; margin: 0 auto; background: rgba(0,0,0,0.6); backdrop-filter: blur(28px); -webkit-backdrop-filter: blur(28px); border-radius: 32px; border: 1px solid rgba(255,255,255,0.12); padding: 2.5rem 2.75rem; box-shadow: 0 32px 80px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.05) inset; animation: onboardSlide 0.7s cubic-bezier(0.34,1.56,0.64,1) both; color: #fff; }
+        [data-theme="light"] .onboarding-card { background: rgba(255,255,255,0.92); border-color: rgba(108,92,231,0.12); box-shadow: 0 32px 80px rgba(108,92,231,0.15), 0 0 0 1px rgba(255,255,255,0.8) inset; color: #1e293b; }
+        @keyframes onboardSlide { from { opacity: 0; transform: translateY(32px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        .onboarding-progress { display: flex; gap: 0.5rem; margin-bottom: 2rem; justify-content: center; }
+        .onboarding-dot { width: 12px; height: 12px; border-radius: 50%; background: rgba(255,255,255,0.25); transition: all 0.4s cubic-bezier(0.34,1.56,0.64,1); }
+        .onboarding-dot.active { background: var(--primary-gradient); transform: scale(1.35); box-shadow: 0 0 24px rgba(var(--main-home-accent-rgb),0.6), 0 0 48px rgba(6,182,212,0.3); }
+        .onboarding-dot.done { background: linear-gradient(135deg, rgba(var(--main-home-accent-rgb),0.8), rgba(6,182,212,0.6)); box-shadow: 0 0 12px rgba(var(--main-home-accent-rgb),0.4); }
+        .onboarding-title { font-size: 1.85rem; font-weight: 800; margin-bottom: 0.35rem; background: var(--primary-gradient); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; letter-spacing: -0.02em; }
+        .onboarding-title .onboarding-user-name { background: none; -webkit-text-fill-color: inherit; color: rgba(255,255,255,0.95); }
+        [data-theme="light"] .onboarding-title .onboarding-user-name { color: #1e293b; }
+        [data-theme="light"] .onboarding-title { background: var(--primary-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .onboarding-subtitle { color: rgba(255,255,255,0.75); font-size: 1.05rem; margin-bottom: 2rem; font-weight: 500; }
+        [data-theme="light"] .onboarding-subtitle { color: #475569; }
+        .onboarding-section { margin-bottom: 1.75rem; animation: onboardSectionIn 0.5s cubic-bezier(0.34,1.56,0.64,1) both; }
+        .onboarding-section:nth-child(1) { animation-delay: 0.1s; }
+        .onboarding-section:nth-child(2) { animation-delay: 0.15s; }
+        .onboarding-section:nth-child(3) { animation-delay: 0.2s; }
+        @keyframes onboardSectionIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+        .onboarding-label { display: block; font-size: 0.95rem; font-weight: 600; color: rgba(255,255,255,0.95); margin-bottom: 0.75rem; }
+        [data-theme="light"] .onboarding-label { color: #1e293b; }
+        .onboarding-options { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+        .onboarding-opt { position: relative; animation: onboardOptIn 0.4s cubic-bezier(0.34,1.56,0.64,1) both; }
+        .onboarding-opt:nth-child(1) { animation-delay: 0.05s; }
+        .onboarding-opt:nth-child(2) { animation-delay: 0.1s; }
+        .onboarding-opt:nth-child(3) { animation-delay: 0.15s; }
+        .onboarding-opt:nth-child(4) { animation-delay: 0.2s; }
+        .onboarding-opt:nth-child(5) { animation-delay: 0.25s; }
+        @keyframes onboardOptIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .onboarding-opt input { position: absolute; opacity: 0; }
+        .onboarding-opt label { display: flex; align-items: center; gap: 0.6rem; padding: 0.9rem 1.35rem; background: rgba(255,255,255,0.06); border: 1.5px solid rgba(255,255,255,0.12); border-radius: 16px; cursor: pointer; transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1); font-size: 0.95rem; color: rgba(255,255,255,0.95); }
+        [data-theme="light"] .onboarding-opt label { background: #fff; border-color: #e2e8f0; color: #334155; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        .onboarding-opt input:checked + label { background: linear-gradient(135deg, rgba(108,92,231,0.28), rgba(6,182,212,0.18)); border-color: rgba(108,92,231,0.55); box-shadow: 0 6px 24px rgba(108,92,231,0.3), 0 0 0 1px rgba(255,255,255,0.1) inset; transform: scale(1.02); }
+        [data-theme="light"] .onboarding-opt input:checked + label { background: linear-gradient(135deg, rgba(108,92,231,0.14), rgba(6,182,212,0.08)); border-color: #6c5ce7; box-shadow: 0 6px 24px rgba(108,92,231,0.2); }
+        .onboarding-opt label:hover { border-color: rgba(108,92,231,0.45); transform: translateY(-1px); }
+        .onboarding-actions { display: flex; justify-content: space-between; margin-top: 2.5rem; gap: 1rem; }
+        .onboarding-btn { padding: 0.95rem 1.85rem; border-radius: 16px; font-weight: 700; font-size: 1rem; border: none; cursor: pointer; transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1); display: inline-flex; align-items: center; gap: 0.5rem; }
+        .onboarding-btn-prev { background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.95); }
+        [data-theme="light"] .onboarding-btn-prev { background: #e2e8f0; color: #334155; }
+        .onboarding-btn-prev:hover { background: rgba(255,255,255,0.16); transform: translateX(-2px); }
+        .onboarding-btn-next { background: linear-gradient(135deg, #6c5ce7, #8b5cf6); color: #fff; box-shadow: 0 8px 28px rgba(108,92,231,0.45); }
+        .onboarding-btn-next:hover { transform: translateY(-3px); box-shadow: 0 12px 36px rgba(108,92,231,0.5); }
+        .onboarding-theme-demo { margin-top: 1rem; padding: 1.5rem; border-radius: 18px; background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.08); }
+        [data-theme="light"] .onboarding-theme-demo { background: #f8fafc; border-color: #e2e8f0; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+        .onboarding-theme-demo p { margin: 0; font-size: 0.9rem; color: rgba(255,255,255,0.75); }
+        [data-theme="light"] .onboarding-theme-demo p { color: #64748b; }
+        .onboarding-suggestions-wrap { display: flex; flex-direction: column; align-items: center; width: 100%; margin-top: 0.5rem; }
+        .onboarding-textarea { width: 100%; max-width: 420px; margin: 0 auto; padding: 1.25rem 1.5rem; border-radius: 20px; border: 1.5px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.06); color: #fff; font-size: 1rem; line-height: 1.5; resize: vertical; min-height: 120px; font-family: inherit; transition: border-color 0.25s, box-shadow 0.25s; display: block; box-sizing: border-box; }
+        [data-theme="light"] .onboarding-textarea { background: #fff; border-color: #e2e8f0; color: #1e293b; }
+        .onboarding-textarea:focus { outline: none; border-color: rgba(108,92,231,0.6); box-shadow: 0 0 0 3px rgba(108,92,231,0.15); }
+        .onboarding-textarea::placeholder { color: rgba(255,255,255,0.45); }
+        [data-theme="light"] .onboarding-textarea::placeholder { color: #94a3b8; }
+        .onboarding-welcome-icon { font-size: 3.5rem; text-align: center; margin-bottom: 0.75rem; animation: onboardPulse 2.5s ease-in-out infinite; }
+        @keyframes onboardPulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.12); opacity: 0.9; } }
+        /* Finish animation */
+        .onboarding-overlay.onboarding-finish .onboarding-card {
+            animation: onboardingFinish 0.9s cubic-bezier(.4,0,.2,1) forwards;
+        }
+        .onboarding-overlay.onboarding-finish::before {
+            animation: onboardingOverlayFade 0.9s ease forwards;
+        }
+        @keyframes onboardingFinish {
+            0% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+            100% { opacity: 0; transform: translateY(30px) scale(1.05); filter: blur(8px); }
+        }
+        @keyframes onboardingOverlayFade {
+            0% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+        /* While onboarding overlay is active, prevent scroll and hide scroll pill */
+        .onboarding-active {
+            overflow: hidden;
+        }
+        .onboarding-active .scroll-down-pill-wrapper {
+            display: none !important;
+        }
+    </style>
+</head>
+<body{% if show_onboarding_overlay|default(false) %} class="onboarding-active"{% endif %}
+      data-user-info="{{ app.session.get('user') ? 'true' : 'false' }}"
+      data-user-role="{{ app.session.get('user').role|default('Guest') }}"
+      data-is-admin="{{ app.session.get('user') and app.session.get('user').role in ['OWNER', 'ADMIN', 'SUPERADMIN'] ? 'true' : 'false' }}">
+<!-- Page Loader -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(() => {
+        if (window.SmartTranslate) {
+            let lang = localStorage.getItem('lang') || 'en';
+            SmartTranslate.init(lang);
+        }
+    }, 200);
+});
+</script>
+<div class="page-loader" id="pageLoader">
+    <div class="loader-content">
+        <div class="loader-dots">
+            <span class="dot"></span>
+            <span class="dot"></span>
+            <span class="dot"></span>
+        </div>
+    </div>
+</div>
+
+{% include 'shared/_access_denied_popup.html.twig' %}
+
+<!-- Layout Wrapper -->
+<div class="main-home-layout-wrapper">
+    <!-- Layout Container -->
+    <div class="main-home-page">
+        {% include 'frontend/shared/_main_navbar.html.twig' with {'active_tab': 'home'} %}
+
+        {# Onboarding overlay over main home #}
+        {% if show_onboarding_overlay|default(false) %}
+            {% include 'frontend/home/_onboarding_overlay.html.twig' %}
+        {% endif %}
+
+        {% include 'frontend/home/_hero_section.html.twig' %}
+
+        {% include 'frontend/home/_content_sections.html.twig' %}
+        
+        <script>
+        // Scroll reveal logic
+        function reveal() {
+            var reveals = document.querySelectorAll(".reveal, .main-home-feature-card, .event-glass-card, .forum-pulse-card");
+            for (var i = 0; i < reveals.length; i++) {
+                var windowHeight = window.innerHeight;
+                var elementTop = reveals[i].getBoundingClientRect().top;
+                var elementVisible = 150;
+                if (elementTop < windowHeight - elementVisible) {
+                    reveals[i].classList.add("active");
+                }
+            }
+        }
+        window.addEventListener("scroll", reveal);
+        document.addEventListener("DOMContentLoaded", reveal);
+        </script>
+        
+        {% include 'frontend/shared/_main_footer.html.twig' %}
+    </div> {# main-home-page #}
+</div> {# main-home-layout-wrapper #}
+
+{% include 'frontend/shared/_scroll_pill.html.twig' %}
+<link href="{{ asset('frontend/css/scroll-pill.css') }}" rel="stylesheet">
+<script src="{{ asset('frontend/js/scroll-pill.js') }}" defer></script>
+
+<!-- JavaScript Dependencies - defer for non-blocking load -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
+<script src="{{ asset('frontend/js/main-home.js') }}" defer></script>
+<script src="{{ asset('js/page-loader.js') }}"></script>
+<script>
+(function() {
+
+    // Onboarding live theme + language preview (overlay) + AJAX navigation
+    document.addEventListener('DOMContentLoaded', function() {
+        const themeLight = document.getElementById('theme_light');
+        const themeDark = document.getElementById('theme_dark');
+        const selectedTheme = document.getElementById('selected_theme');
+        const selectedLocale = document.getElementById('selected_locale');
+        const html = document.documentElement;
+
+        // Live theme preview
+        if (themeLight && themeDark && selectedTheme) {
+            function applyTheme() {
+                const isLight = themeLight.checked;
+                html.setAttribute('data-theme', isLight ? 'light' : 'dark');
+                selectedTheme.value = isLight ? 'light' : 'dark';
+            }
+            themeLight.addEventListener('change', applyTheme);
+            themeDark.addEventListener('change', applyTheme);
+        }
+
+        // Live language preview
+        const langRadios = document.querySelectorAll('input[name="language_preference"]');
+        if (langRadios.length && selectedLocale) {
+            const localeMap = { FR: 'fr', EN: 'en', AR: 'ar', FR_AR: 'fr' };
+            langRadios.forEach(r => {
+                r.addEventListener('change', function() {
+                    const lang = localeMap[this.value] || 'fr';
+                    selectedLocale.value = (this.value === 'FR_AR' ? 'fr_ar' : lang);
+                    if (window.setLanguage) window.setLanguage(lang);
+                });
+            });
+        }
+
+        // Front-end onboarding wizard (no per-step server calls)
+        const form = document.getElementById('onboardingOverlayForm');
+        const steps = Array.from(document.querySelectorAll('.onboarding-step'));
+        const currentStepInput = document.getElementById('onboardingCurrentStep');
+        if (form && steps.length && currentStepInput) {
+            let current = 1;
+            const total = steps.length;
+
+            const nextBtn   = form.querySelector('[data-onboarding-action="next"]');
+            const prevBtn   = form.querySelector('[data-onboarding-action="prev"]');
+            const finishBtn = form.querySelector('[data-onboarding-action="finish"]');
+            const cancelBtn = form.querySelector('[data-onboarding-action="cancel"]');
+
+            const showStep = (n) => {
+                current = n;
+                currentStepInput.value = String(n);
+                steps.forEach(step => {
+                    step.style.display = (parseInt(step.dataset.step || '0', 10) === n) ? 'block' : 'none';
+                });
+                if (prevBtn) prevBtn.style.visibility = n > 1 ? 'visible' : 'hidden';
+                if (nextBtn) nextBtn.style.display = n < total ? 'inline-flex' : 'none';
+                if (finishBtn) finishBtn.style.display = n === total ? 'inline-flex' : 'none';
+            };
+
+            showStep(current);
+
+            const closeOverlay = () => {
+                const overlay = document.querySelector('.onboarding-overlay');
+                if (!overlay) return;
+                overlay.classList.add('onboarding-finish');
+                setTimeout(() => {
+                    overlay.remove();
+                    document.body.classList.remove('onboarding-active');
+                }, 900);
+            };
+
+            const saveOnboarding = () => {
+                const formData = new FormData(form);
+                fetch(form.action, {
+                    method: 'POST',
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    credentials: 'same-origin',
+                    body: formData
+                })
+                .then(resp => resp.json())
+                .then(data => {
+                    if (data && data.success) {
+                        closeOverlay();
+                    } else {
+                        console.error('Onboarding save failed', data);
+                    }
+                })
+                .catch(err => {
+                    console.error('Onboarding save error', err);
+                });
+            };
+
+            if (nextBtn) {
+                nextBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    if (current < total) showStep(current + 1);
+                });
+            }
+
+            if (prevBtn) {
+                prevBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    if (current > 1) showStep(current - 1);
+                });
+            }
+
+            if (finishBtn) {
+                finishBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    // Save everything then close when done
+                    saveOnboarding();
+                });
+            }
+
+            if (cancelBtn) {
+                cancelBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    // Close immediately for UX, fire-and-forget save in background
+                    closeOverlay();
+                    try {
+                        saveOnboarding();
+                    } catch (err) {
+                        console.error('Onboarding cancel/save error', err);
+                    }
+                });
+            }
+        }
+    });
+})();
+</script>
+
+<script src="{{ asset('frontend/js/syndicati-agent.js') }}" defer></script>
+<script src="{{ asset('frontend/js/syndicati-messaging.js') }}" defer></script>
+
+</body>
+</html>
